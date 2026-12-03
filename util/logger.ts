@@ -1,14 +1,18 @@
 import pino from "pino";
+
+let logger =
+  Bun.env.NODE_ENV === "prod"
+    ? pino({ name: "SingBoxMixed" })
+    : pino(
+        pino.transport({
+          target: "pino-pretty",
+          options: {
+            colorize: true,
+            translateTime: "SYS:standard",
+            ignore: "pid,hostname",
+          },
+        }),
+      );
 export default function getLogger() {
-  if (Bun.env.NODE_ENV === "prod") return pino();
-  return pino({
-    transport: {
-      target: "pino-pretty",
-      options: {
-        colorize: true,
-        translateTime: "SYS:standard",
-        ignore: "pid,hostname",
-      },
-    },
-  });
+  return logger;
 }
