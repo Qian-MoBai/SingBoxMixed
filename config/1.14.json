@@ -1,0 +1,498 @@
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "tag": "nameserver",
+        "server": "223.5.5.5",
+        "server_port": 853
+      },
+      {
+        "type": "https",
+        "tag": "ali-dns",
+        "server": "dns.alidns.com",
+        "server_port": 443,
+        "path": "/dns-query",
+        "domain_resolver": "nameserver"
+      },
+      {
+        "type": "https",
+        "tag": "cf-dns",
+        "server": "cloudflare-dns.com",
+        "server_port": 443,
+        "path": "/dns-query",
+        "domain_resolver": "nameserver",
+        "detour": "节点选择"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fake-ip",
+        "inet4_range": "198.18.0.1/16",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "clash_mode": "direct",
+        "action": "route",
+        "server": "ali-dns"
+      },
+      {
+        "clash_mode": "global",
+        "action": "route",
+        "server": "fake-ip"
+      },
+      {
+        "rule_set": "geosite-category-ads-all",
+        "action": "predefined",
+        "rcode": "NOERROR"
+      },
+      {
+        "rule_set": ["geosite-cn"],
+        "domain_suffix": ["qianmobai.top"],
+        "server": "ali-dns"
+      },
+      {
+        "rule_set": [
+          "geosite-connectivity-check",
+          "geosite-category-ntp",
+          "geosite-private",
+          "geosite-tracker",
+          "geosite-steam",
+          "geosite-category-games",
+          "geosite-cn",
+          "geosite-jetbrains"
+        ],
+        "domain_suffix": ["qianmobai.top"],
+        "action": "route",
+        "server": "ali-dns"
+      },
+      {
+        "domain_suffix": [
+          "youtube.com",
+          "youtu.be",
+          "googlevideo.com",
+          "tiktok.com"
+        ],
+        "action": "route",
+        "server": "cf-dns"
+      },
+      {
+        "action": "route",
+        "server": "fake-ip",
+        "rewrite_ttl": 1
+      }
+    ],
+    "final": "cf-dns",
+    "reverse_mapping": true
+  },
+  "http_clients": [
+    {
+      "tag": "http-client"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "direct",
+      "tag": "dns-in",
+      "listen": "::",
+      "listen_port": 1053
+    },
+    {
+      "type": "http",
+      "tag": "http-in",
+      "listen": "::",
+      "listen_port": 7890
+    },
+    {
+      "type": "socks",
+      "tag": "socks-in",
+      "listen": "::",
+      "listen_port": 7891
+    },
+    {
+      "type": "mixed",
+      "tag": "mixed-in",
+      "listen": "::",
+      "listen_port": 7892
+    },
+    {
+      "type": "redirect",
+      "tag": "redirect-in",
+      "listen": "::",
+      "listen_port": 7893
+    },
+    {
+      "type": "tproxy",
+      "tag": "tproxy-in",
+      "listen": "::",
+      "listen_port": 7894
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    },
+    {
+      "type": "block",
+      "tag": "block"
+    },
+    {
+      "type": "selector",
+      "tag": "节点选择",
+      "outbounds": ["自动切换", "手动切换"]
+    },
+    {
+      "type": "urltest",
+      "tag": "自动切换",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "5m",
+      "tolerance": 50,
+      "outbounds": []
+    },
+    {
+      "type": "selector",
+      "tag": "手动切换",
+      "outbounds": []
+    },
+    {
+      "type": "selector",
+      "tag": "游戏平台",
+      "outbounds": ["direct", "节点选择"]
+    },
+    {
+      "type": "selector",
+      "tag": "GLOBAL",
+      "outbounds": ["direct"]
+    },
+    {
+      "type": "selector",
+      "tag": "漏网之鱼",
+      "outbounds": ["节点选择", "direct"]
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "clash_mode": "direct",
+        "outbound": "direct"
+      },
+      {
+        "clash_mode": "global",
+        "outbound": "GLOBAL"
+      },
+      {
+        "rule_set": "mobai-direct",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-category-ads-all",
+        "action": "reject"
+      },
+      {
+        "domain": ["api-slb.micuapi.ai"],
+        "outbound": "direct"
+      },
+      {
+        "domain": ["www.micuapi.ai"],
+        "outbound": "节点选择"
+      },
+      {
+        "source_mac_address": ["90:E2:BA:15:EC:90"],
+        "source_port": [51413],
+        "outbound": "direct"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-connectivity-check",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-category-ntp",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-private",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-tracker",
+        "outbound": "direct"
+      },
+      {
+        "domain_suffix": ["services.googleapis.cn", "xn--ngstr-lra8j.com"],
+        "outbound": "节点选择"
+      },
+      {
+        "rule_set": "geosite-jetbrains-ai",
+        "outbound": "节点选择"
+      },
+      {
+        "rule_set": "geosite-jetbrains",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-win-update",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-googlefcm",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": [
+          "geosite-microsoft@cn",
+          "geosite-onedrive",
+          "geosite-apple-cn"
+        ],
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-steam@cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": ["geosite-steam", "geosite-epicgames", "geosite-ea"],
+        "outbound": "游戏平台"
+      },
+      {
+        "rule_set": "geosite-category-games",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-category-ai-!cn",
+        "outbound": "节点选择"
+      },
+      {
+        "rule_set": "geosite-bilibili",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geosite-geolocation-!cn",
+        "outbound": "节点选择"
+      },
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      },
+      {
+        "action": "resolve"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "ip_cidr": "198.44.36.61/32",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "mobai-direct",
+        "format": "source",
+        "url": "https://fastly.jsdelivr.net/gh/Qian-MoBai/proxy/sing-box/rules/direct.json",
+        "update_interval": "1h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-category-ads-all",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/category-ads-all.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-connectivity-check",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/connectivity-check.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-category-ntp",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/category-ntp.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-private",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/private.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-tracker",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/tracker.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-jetbrains-ai",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/jetbrains-ai.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-jetbrains",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/jetbrains.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-win-update",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/win-update.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-googlefcm",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/googlefcm.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-microsoft@cn",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/microsoft@cn.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-onedrive",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/onedrive.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-apple-cn",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/apple-cn.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-steam@cn",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/steam@cn.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-steam",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/steam.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-epicgames",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/epicgames.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-ea",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/ea.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-category-games",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/category-games.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-category-ai-!cn",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/category-ai-!cn.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-bilibili",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/bilibili.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/geolocation-!cn.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-cn",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geosite/cn.srs",
+        "update_interval": "12h"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/geoip/cn.srs",
+        "update_interval": "12h"
+      }
+    ],
+    "final": "漏网之鱼",
+    "auto_detect_interface": true,
+    "default_domain_resolver": "ali-dns",
+    "default_http_client": "http-client"
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true,
+      "store_fakeip": true
+    },
+    "clash_api": {
+      "external_controller": "127.0.0.1:9090",
+      "external_ui": "ui",
+      "external_ui_download_url": "https://gh-proxy.org/https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip",
+      "external_ui_download_detour": "direct",
+      "secret": "890009",
+      "default_mode": "rule"
+    }
+  },
+  "services": [
+    {
+      "type": "api",
+      "listen": "::",
+      "listen_port": 9091,
+      "secret": ""
+    }
+  ]
+}
