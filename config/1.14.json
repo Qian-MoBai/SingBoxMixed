@@ -2,7 +2,7 @@
   "$schema": "https://sing-box.sagernet.org/schema.json",
   "log": {
     "disabled": false,
-    "level": "info",
+    "level": "warn",
     "timestamp": true
   },
   "dns": {
@@ -33,30 +33,22 @@
       {
         "type": "fakeip",
         "tag": "fake-ip",
-        "inet4_range": "198.18.0.1/16",
+        "inet4_range": "198.18.0.0/15",
         "inet6_range": "2001:2::/48"
       }
     ],
     "rules": [
       {
         "clash_mode": "direct",
-        "action": "route",
         "server": "ali-dns"
       },
       {
         "clash_mode": "global",
-        "action": "route",
         "server": "fake-ip"
       },
       {
         "rule_set": "geosite-category-ads-all",
-        "action": "predefined",
-        "rcode": "NOERROR"
-      },
-      {
-        "rule_set": ["geosite-cn"],
-        "domain_suffix": ["qianmobai.top"],
-        "server": "ali-dns"
+        "action": "reject"
       },
       {
         "rule_set": [
@@ -64,74 +56,75 @@
           "geosite-category-ntp",
           "geosite-private",
           "geosite-tracker",
-          "geosite-steam",
           "geosite-category-games",
-          "geosite-cn",
-          "geosite-jetbrains"
+          "geosite-cn"
         ],
         "domain_suffix": ["qianmobai.top"],
-        "action": "route",
         "server": "ali-dns"
       },
       {
-        "domain_suffix": [
-          "youtube.com",
-          "youtu.be",
-          "googlevideo.com",
-          "tiktok.com"
-        ],
-        "action": "route",
+        "domain_suffix": ["youtube.com", "youtu.be", "googlevideo.com"],
         "server": "cf-dns"
       },
       {
-        "action": "route",
+        "rule_set": "geosite-geolocation-!cn",
         "server": "fake-ip",
         "rewrite_ttl": 1
       }
     ],
     "final": "cf-dns",
+    "strategy": "prefer_ipv4",
     "reverse_mapping": true
   },
   "http_clients": [
     {
-      "tag": "http-client"
+      "tag": "http-client",
+      "detour": "direct"
     }
   ],
   "inbounds": [
     {
+      "tag": "tun-in",
+      "type": "tun",
+      "interface_name": "sing-box",
+      "address": ["172.31.0.1/30", "fdfe:dcba:9876::1/126"],
+      "auto_route": false,
+      "auto_redirect": false
+    },
+    {
       "type": "direct",
       "tag": "dns-in",
-      "listen": "::",
+      "listen": "0.0.0.0",
       "listen_port": 1053
     },
     {
       "type": "http",
       "tag": "http-in",
-      "listen": "::",
+      "listen": "0.0.0.0",
       "listen_port": 7890
     },
     {
       "type": "socks",
       "tag": "socks-in",
-      "listen": "::",
+      "listen": "0.0.0.0",
       "listen_port": 7891
     },
     {
       "type": "mixed",
       "tag": "mixed-in",
-      "listen": "::",
+      "listen": "0.0.0.0",
       "listen_port": 7892
     },
     {
       "type": "redirect",
       "tag": "redirect-in",
-      "listen": "::",
+      "listen": "0.0.0.0",
       "listen_port": 7893
     },
     {
       "type": "tproxy",
       "tag": "tproxy-in",
-      "listen": "::",
+      "listen": "0.0.0.0",
       "listen_port": 7894
     }
   ],
@@ -155,22 +148,17 @@
       "url": "https://www.gstatic.com/generate_204",
       "interval": "5m",
       "tolerance": 50,
-      "outbounds": []
+      "outbounds": ["direct"]
     },
     {
       "type": "selector",
       "tag": "手动切换",
-      "outbounds": []
+      "outbounds": ["direct"]
     },
     {
       "type": "selector",
       "tag": "游戏平台",
       "outbounds": ["direct", "节点选择"]
-    },
-    {
-      "type": "selector",
-      "tag": "GLOBAL",
-      "outbounds": ["direct"]
     },
     {
       "type": "selector",
@@ -188,32 +176,7 @@
         "action": "hijack-dns"
       },
       {
-        "clash_mode": "direct",
-        "outbound": "direct"
-      },
-      {
-        "clash_mode": "global",
-        "outbound": "GLOBAL"
-      },
-      {
         "rule_set": "mobai-direct",
-        "outbound": "direct"
-      },
-      {
-        "rule_set": "geosite-category-ads-all",
-        "action": "reject"
-      },
-      {
-        "domain": ["api-slb.micuapi.ai"],
-        "outbound": "direct"
-      },
-      {
-        "domain": ["www.micuapi.ai"],
-        "outbound": "节点选择"
-      },
-      {
-        "source_mac_address": ["90:E2:BA:15:EC:90"],
-        "source_port": [51413],
         "outbound": "direct"
       },
       {
@@ -298,10 +261,6 @@
       {
         "rule_set": "geoip-cn",
         "outbound": "direct"
-      },
-      {
-        "ip_cidr": "198.44.36.61/32",
-        "outbound": "direct"
       }
     ],
     "rule_set": [
@@ -310,7 +269,7 @@
         "tag": "mobai-direct",
         "format": "source",
         "url": "https://fastly.jsdelivr.net/gh/Qian-MoBai/proxy/sing-box/rules/direct.json",
-        "update_interval": "1h"
+        "update_interval": "12h"
       },
       {
         "type": "remote",
@@ -474,25 +433,20 @@
   },
   "experimental": {
     "cache_file": {
-      "enabled": true,
-      "store_dns": true,
-      "store_fakeip": true
-    },
-    "clash_api": {
-      "external_controller": "127.0.0.1:9090",
-      "external_ui": "ui",
-      "external_ui_download_url": "https://gh-proxy.org/https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip",
-      "external_ui_download_detour": "direct",
-      "secret": "890009",
-      "default_mode": "rule"
+      "enabled": true
     }
   },
   "services": [
     {
       "type": "api",
-      "listen": "::",
-      "listen_port": 9091,
-      "secret": ""
+      "listen": "127.0.0.1",
+      "listen_port": 9090,
+      "secret": "",
+      "dashboard": {
+        "enabled": true,
+        "download_url": "https://gh-proxy.org/https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip",
+        "path": "dashboard"
+      }
     }
   ]
 }

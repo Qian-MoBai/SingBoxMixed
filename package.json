@@ -1,9 +1,9 @@
 {
-  "name": "app",
+  "name": "sing-box-mixed",
   "version": "1.0.50",
   "scripts": {
     "dev": "bun run --watch src/index.ts",
-    "build:linux": "NODE_ENV=prod bun build ./src/index.ts --compile --minify --target=bun-linux-x64-musl --outfile ./dist/SingBoxMixed"
+    "build:openwrt": "bun build ./src/index.ts --compile --minify --target=bun-linux-x64-musl --outfile ./dist/SingBoxMixed"
   },
   "dependencies": {
     "elysia": "latest",
