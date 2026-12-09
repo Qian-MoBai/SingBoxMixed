@@ -39,14 +39,27 @@ function partitionConfig(
     });
   return nodeList;
 }
-function mergeConfig(nodeList: SingBoxConfig["outbounds"]) {
+/**
+ * 获取模板文件
+ * @returns
+ */
+async function getTemplate(): Promise<SingBoxConfig> {
+  let file = Bun.file("config.json");
+  if (await file.exists()) {
+    log.info("已找到配置文件");
+    return await file.json();
+  } else {
+    log.info("未找到配置文件，使用默认配置");
+    return Config;
+  }
+}
+async function mergeConfig(nodeList: SingBoxConfig["outbounds"]) {
   let nodeNameList: string[] = [];
-  let config = structuredClone(Config);
+  let config = structuredClone(await getTemplate());
   // 获取节点名称
   nodeList.forEach((node) => {
     nodeNameList.push(node.tag);
   });
-  log.info("节点列表: " + nodeNameList.join(" | "));
   log.info(`共${nodeNameList.length}个节点`);
   let outbounds = config.outbounds;
   outbounds.forEach((outbound) => {
