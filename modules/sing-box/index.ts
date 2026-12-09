@@ -1,6 +1,8 @@
 import { getSingBoxConfig } from "../../util/request";
 import Config from "../../config/1.14.json";
 import getLogger from "../../util/logger";
+const log = getLogger();
+
 type SingBoxConfig = typeof Config;
 export async function getRemoteSingBoxConfig(url: string, filter?: string) {
   try {
@@ -33,7 +35,7 @@ function partitionConfig(
     // 自定义过滤节点
     .filter((outbound) => {
       if (!filter) return true;
-      return new RegExp(filter).test(outbound.tag);
+      return !new RegExp(filter).test(outbound.tag);
     });
   return nodeList;
 }
@@ -44,11 +46,8 @@ function mergeConfig(nodeList: SingBoxConfig["outbounds"]) {
   nodeList.forEach((node) => {
     nodeNameList.push(node.tag);
   });
-  getLogger().info(
-    "节点列表: " +
-      nodeNameList.join(" | ") +
-      `\n共${nodeNameList.length}个节点`,
-  );
+  log.info("节点列表: " + nodeNameList.join(" | "));
+  log.info(`共${nodeNameList.length}个节点`);
   let outbounds = config.outbounds;
   outbounds.forEach((outbound) => {
     if (outbound.tag.includes("切换")) outbound.outbounds = nodeNameList;
@@ -58,5 +57,5 @@ function mergeConfig(nodeList: SingBoxConfig["outbounds"]) {
   });
   outbounds.push(...nodeList);
   config.outbounds = outbounds;
-  return Config;
+  return config;
 }
