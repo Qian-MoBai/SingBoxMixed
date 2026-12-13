@@ -162,8 +162,13 @@
     },
     {
       "type": "selector",
-      "tag": "漏网之鱼",
-      "outbounds": ["节点选择", "direct"]
+      "tag": "订阅信息",
+      "outbounds": ["direct"]
+    },
+    {
+      "type": "selector",
+      "tag": "GLOBAL",
+      "outbounds": ["direct"]
     }
   ],
   "route": {
@@ -174,6 +179,14 @@
       {
         "protocol": "dns",
         "action": "hijack-dns"
+      },
+      {
+        "clash_mode": "direct",
+        "outbound": "direct"
+      },
+      {
+        "clash_mode": "global",
+        "outbound": "GLOBAL"
       },
       {
         "rule_set": "mobai-direct",
@@ -426,14 +439,16 @@
         "update_interval": "12h"
       }
     ],
-    "final": "漏网之鱼",
+    "final": "节点选择",
     "auto_detect_interface": true,
     "default_domain_resolver": "ali-dns",
     "default_http_client": "http-client"
   },
   "experimental": {
     "cache_file": {
-      "enabled": true
+      "enabled": true,
+      "store_fakeip": true,
+      "store_dns": true
     }
   },
   "services": [

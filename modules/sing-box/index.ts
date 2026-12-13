@@ -9,35 +9,31 @@ export async function getRemoteSingBoxConfig(url: string, filter?: string) {
     let response = await getSingBoxConfig(url);
     if (response.status == 200) {
       let config = await response.json();
-      return mergeConfig(partitionConfig(config, filter));
+      return mergeConfig(filterConfig(config, filter));
     }
   } catch (e) {
     return "Error: " + e;
   }
 }
 
-function partitionConfig(
+function filterConfig(
   config: SingBoxConfig,
   filter?: string,
-): SingBoxConfig["outbounds"] {
-  let groupStr = /selector|urltest|direct|block/;
-  let filterStr =
+): Map<string, SingBoxConfig["outbounds"]> {
+  let groupReg = /selector|urltest|direct|block/;
+  let filterReg =
     /套餐|到期|有效|剩余|版本|已用|过期|失联|测试|官方|网址|备用|群|TEST|客服|网站|获取|订阅|流量|机场|下次|官址|联系|邮箱|工单|学术|USE|USED|TOTAL|EXPIRE|EMAIL|如果|更新/;
+  if (filter) filterReg = new RegExp(`${filterReg.source}|${filter}}`);
+  // 获取信息节点
+  let infoList = config.outbounds.filter((outbound) =>
+    filterReg.test(outbound.tag),
+  );
   let nodeList = config.outbounds
     // 过滤选择组
-    .filter((outbound) => {
-      return !groupStr.test(outbound.type);
-    })
-    // 过滤机场信息节点
-    .filter((outbound) => {
-      return !filterStr.test(outbound.tag);
-    })
-    // 自定义过滤节点
-    .filter((outbound) => {
-      if (!filter) return true;
-      return !new RegExp(filter).test(outbound.tag);
-    });
-  return nodeList;
+    .filter((outbound) => !groupReg.test(outbound.type))
+    // 过滤信息节点
+    .filter((outbound) => !infoList.includes(outbound));
+  return new Map().set("node", nodeList).set("info", infoList);
 }
 /**
  * 获取模板文件
@@ -53,22 +49,27 @@ async function getTemplate(): Promise<SingBoxConfig> {
     return Config;
   }
 }
-async function mergeConfig(nodeList: SingBoxConfig["outbounds"]) {
-  let nodeNameList: string[] = [];
+async function mergeConfig(nodeMap: Map<string, SingBoxConfig["outbounds"]>) {
+  let nodeTagList: string[] = [];
+  let infoTagList: string[] = [];
   let config = structuredClone(await getTemplate());
-  // 获取节点名称
-  nodeList.forEach((node) => {
-    nodeNameList.push(node.tag);
-  });
-  log.info(`共${nodeNameList.length}个节点`);
   let outbounds = config.outbounds;
-  outbounds.forEach((outbound) => {
-    if (outbound.tag.includes("切换")) outbound.outbounds = nodeNameList;
-    if (outbound.tag.includes("GLOBAL")) {
-      outbound.outbounds = ["direct", ...nodeNameList];
-    }
+  // 获取节点名称
+  nodeMap.get("node")?.forEach((node) => {
+    nodeTagList.push(node.tag);
+    outbounds.push(node);
   });
-  outbounds.push(...nodeList);
+  nodeMap.get("info")?.forEach((node) => {
+    infoTagList.push(node.tag);
+    outbounds.push(node);
+  });
+  log.info(`共${nodeTagList.length}个节点`);
+  outbounds.forEach((outbound) => {
+    if (outbound.tag.includes("切换")) outbound.outbounds = nodeTagList;
+    if (outbound.tag.includes("GLOBAL"))
+      outbound.outbounds = ["direct", ...nodeTagList];
+    if (outbound.tag.includes("信息")) outbound.outbounds = infoTagList;
+  });
   config.outbounds = outbounds;
   return config;
 }
