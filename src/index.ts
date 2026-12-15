@@ -1,15 +1,26 @@
 import { Elysia, t } from "elysia";
-import { getRemoteSingBoxConfig } from "../modules/sing-box";
-import getLogger from "../util/logger";
+import { getRemoteSingBoxConfig } from "./modules/sing-box";
+import getLogger from "./util/logger";
 const log = getLogger();
 
 const app = new Elysia()
-  .get("/", ({ query }) => getRemoteSingBoxConfig(query.url, query.filter), {
-    query: t.Object({
-      url: t.String(),
-      filter: t.Optional(t.String()),
-    }),
-  })
+  .get(
+    "/",
+    ({ query, request }) => {
+      if (!query.url) {
+        return new Response("url is required", {
+          status: 422,
+        });
+      }
+      return getRemoteSingBoxConfig(query.url, query.filter);
+    },
+    {
+      query: t.Object({
+        url: t.String(),
+        filter: t.Optional(t.String()),
+      }),
+    },
+  )
   .onError(({ code, error }) => {
     log.error(`${code} ${error}`);
   })

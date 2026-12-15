@@ -59,11 +59,12 @@ async function mergeConfig(nodeMap: Map<string, SingBoxConfig["outbounds"]>) {
     nodeTagList.push(node.tag);
     outbounds.push(node);
   });
+  log.debug(`节点列表: ${nodeTagList.join("|")}`);
+  log.info(`节点总数: ${nodeTagList.length}`);
   nodeMap.get("info")?.forEach((node) => {
     infoTagList.push(node.tag);
     outbounds.push(node);
   });
-  log.info(`共${nodeTagList.length}个节点`);
   outbounds.forEach((outbound) => {
     if (outbound.tag.includes("切换")) outbound.outbounds = nodeTagList;
     if (outbound.tag.includes("GLOBAL"))
