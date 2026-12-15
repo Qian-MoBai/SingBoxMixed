@@ -45,7 +45,7 @@
 
     "exact-mirror": ["exact-mirror@0.2.9", "https://registry.npmmirror.com/exact-mirror/-/exact-mirror-0.2.9.tgz", { "peerDependencies": { "@sinclair/typebox": "^0.34.15" }, "optionalPeers": ["@sinclair/typebox"] }, "sha512-7+ecLdWdlY0Br1E1Fax2Pss5VU3b1WQwJ8bdyt5azPNdhKHuivjQlV8baXF9NkQwlvnyOwaM6ITBiuK43PQ4wg=="],
 
-    "fast-copy": ["fast-copy@4.3.4", "https://registry.npmmirror.com/fast-copy/-/fast-copy-4.3.4.tgz", {}, "sha512-o+7Dj5GG97OeQdPAVAo9EQE3O8YmRqUjCg0iqk9P2xH3IXI7rQPRyanWdoqK1QIzGje1oKF+kQudEStF93atyw=="],
+    "fast-copy": ["fast-copy@4.3.5", "https://registry.npmmirror.com/fast-copy/-/fast-copy-4.3.5.tgz", {}, "sha512-4keNYP87PnJfBT+SpiiX+/sYoLxEgzLb4E57vyRW38Stig7vS7RTMllcwHqOeUwJLd/f6m0dTuAHwOhYgqEUew=="],
 
     "fast-decode-uri-component": ["fast-decode-uri-component@1.0.1", "https://registry.npmmirror.com/fast-decode-uri-component/-/fast-decode-uri-component-1.0.1.tgz", {}, "sha512-WKgKWg5eUxvRZGwW8FvfbaH7AXSh2cL+3j5fMGzUMCxWBJ3dV3a7Wz8y2f/uQ0e3B6WmodD3oS54jTQ9HVTIIg=="],
 
@@ -97,7 +97,7 @@
 
     "strip-json-comments": ["strip-json-comments@5.1.0", "https://registry.npmmirror.com/strip-json-comments/-/strip-json-comments-5.1.0.tgz", {}, "sha512-ErcwpJBYr8EfX/Br7JauOIGXoRE92w0hVtuS9j92UFgbATxA+WRSIZksSUDzEeItfWB/0QCEprTZT55RSINUHQ=="],
 
-    "strtok3": ["strtok3@10.9.0", "https://registry.npmmirror.com/strtok3/-/strtok3-10.9.0.tgz", { "dependencies": { "@tokenizer/token": "^0.3.0" } }, "sha512-zj46JvEMz1lvN5R2YMPYTNg9nJLoJ47W/v6D22kv3Uvp8J54jWdU9oo8r18Dwy1C8FyFM99/PXX1HLs89HHGdw=="],
+    "strtok3": ["strtok3@10.10.0", "https://registry.npmmirror.com/strtok3/-/strtok3-10.10.0.tgz", { "dependencies": { "@tokenizer/token": "^0.3.0" } }, "sha512-OgO1li98IWOP0AO6oktP2b1sNcH+1lkUtSLIK5SFwdQi6Uq3ULJ40u0wSUGk6vGyY7H+gGH+Tyeg1B73Zn+wOg=="],
 
     "thread-stream": ["thread-stream@4.2.1", "https://registry.npmmirror.com/thread-stream/-/thread-stream-4.2.1.tgz", { "dependencies": { "real-require": "^1.0.0" } }, "sha512-Stg6edJXC/6/xqGwSXwFokrUhChJ18amEjpKH89WrQQ0oVFDF+pUUcTpiwWhFUrE89Vf16FBOlwhaw+lescxMQ=="],
 
